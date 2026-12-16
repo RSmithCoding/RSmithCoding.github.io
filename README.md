@@ -75,13 +75,17 @@ run `pytest tests/test_contrast.py` to confirm every pair still meets WCAG AA.
 
 ### The boot sequence
 
-The first page someone opens in a browser session plays a short fake boot log
-(`templates/partials/boot.html`, played by `static/js/boot.js`). It lists your projects
-automatically, so it stays in sync with `projects.yaml`. It is skipped:
+The first page someone opens in a browser session shows a power-on screen. A key press or click
+starts a short fake boot with sound, synthesised in the browser with no sound files: a CRT thunk,
+typing clicks, a BIOS beep, and "guest" typed at the login prompt. Browsers only allow sound after
+the visitor interacts, which is why it waits for that first key or click.
+
+It lives in `templates/partials/boot.html` (the lines) and `static/js/boot.js` (timing and sound).
+It lists your projects automatically, so it stays in sync with `projects.yaml`. It is skipped:
 - on later pages in the same session;
 - when the visitor prefers reduced motion;
 - when JS is off;
-- on any key, click, tap or scroll.
+- with Esc on the power-on screen, or any key, click, tap or scroll during the boot.
 
 To watch it again, add `?boot` to any URL, e.g. `http://localhost:8000/?boot`.
 To remove it, delete the `{% include "partials/boot.html" %}` line in `templates/base.html`.

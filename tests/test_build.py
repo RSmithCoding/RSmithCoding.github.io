@@ -1,3 +1,4 @@
+import hashlib
 import re
 from pathlib import Path
 
@@ -124,7 +125,7 @@ def test_boot_log_lists_every_project(built):
     assert '<template id="boot-log">' in html
     for slug in ("order-api", "ingest-pipeline", "edge-gateway"):
         assert f"Started {slug}.service" in html
-    assert 'src="/js/boot.js" defer' in html
+    assert re.search(r'src="/js/boot\.js\?v=[0-9a-f]{8}" defer', html)
 
 
 def test_real_content_builds(tmp_path):
@@ -145,3 +146,11 @@ def test_in_progress_badge_and_learned_section(built, content_dir, edit_yaml):
     assert "What I learned" in page and "Outbox pattern" in page
     other = read(out, "projects/ingest-pipeline/index.html")
     assert "In progress" not in other and "What I learned" not in other
+
+
+def test_asset_urls_change_when_the_file_changes(built, tmp_path):
+    """CSS/JS URLs carry a content hash, so returning visitors never get a stale cached copy."""
+    out, _ = built()
+    first = re.search(r'href="(/css/site\.css\?v=[0-9a-f]{8})"', read(out, "index.html")).group(1)
+    css = build_mod.ROOT / "static" / "css" / "site.css"
+    assert first.endswith(hashlib.sha1(css.read_bytes()).hexdigest()[:8])

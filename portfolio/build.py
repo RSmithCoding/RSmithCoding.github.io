@@ -50,6 +50,7 @@ class Builder:
         )
         self.env.globals.update(
             url=self.url,
+            asset=self.asset,
             abs_url=self.abs_url,
             site=content.site,
             all_projects=content.projects,
@@ -63,6 +64,12 @@ class Builder:
     def url(self, path: str = "") -> str:
         """Internal URL honouring the base path. url('projects/') -> '/base/projects/'."""
         return self.base + path.lstrip("/")
+
+    def asset(self, path: str) -> str:
+        """URL of a static file with a content hash, so browsers fetch it again when it changes.
+        asset('css/site.css') -> '/css/site.css?v=1a2b3c4d'."""
+        digest = hashlib.sha1((self.static / path).read_bytes()).hexdigest()[:8]
+        return f"{self.url(path)}?v={digest}"
 
     def abs_url(self, path: str = "") -> str:
         return f"{self.site_url}{self.url(path)}"

@@ -373,6 +373,24 @@ html.boot-pending body::after {
   font-size: clamp(0.72rem, 2.6vw, 0.95rem); line-height: 1.55; text-shadow: var(--glow);
 }
 /* CRT power-off: squash to a line, then to a dot. Transform only, so text never drops below AA contrast. */
+/* power-on gate: waits for the gesture that unlocks sound */
+.boot-gate {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 0.6rem; text-align: center; padding: 1rem;
+}
+.boot-gate-main { margin: 0; color: var(--prompt); font-weight: 700; font-size: clamp(0.95rem, 3.4vw, 1.25rem); }
+.boot-gate-main::before { content: "[ " / ""; }
+.boot-gate-main::after { content: " ]" / ""; }
+.boot-gate-main .cursor { margin-left: 0.4em; }
+.boot-gate-sub { margin: 0; color: var(--muted); }
+.boot-screen:not(.boot-on) .boot-hint { display: none; }
+.boot-screen.boot-on .boot-gate { display: none; }
+.boot-screen.boot-on { animation: crt-on 0.35s ease-out; }
+@keyframes crt-on {
+  0% { transform: scale(0, 0.004); }
+  50% { transform: scale(1, 0.004); }
+  100% { transform: none; }
+}
 .boot-screen.boot-out { animation: crt-off 0.4s ease-in forwards; }
 @keyframes crt-off {
   60% { transform: scaleY(0.004); }
