@@ -385,11 +385,17 @@ html.boot-pending body::after {
 .boot-gate-sub { margin: 0; color: var(--muted); }
 .boot-screen:not(.boot-on) .boot-hint { display: none; }
 .boot-screen.boot-on .boot-gate { display: none; }
-.boot-screen.boot-on { animation: crt-on 0.35s ease-out; }
+/* Power-on: a bright line sweeps across, then opens up and fades. The screen itself never
+   moves, so the page underneath can't show through. */
+.boot-screen.boot-on::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; pointer-events: none;
+  background: var(--prompt); box-shadow: 0 0 12px var(--prompt);
+  animation: crt-on 0.45s ease-out forwards;
+}
 @keyframes crt-on {
-  0% { transform: scale(0, 0.004); }
-  50% { transform: scale(1, 0.004); }
-  100% { transform: none; }
+  0% { transform: scaleX(0); opacity: 1; }
+  45% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleY(120); opacity: 0; }
 }
 .boot-screen.boot-out { animation: crt-off 0.4s ease-in forwards; }
 @keyframes crt-off {
