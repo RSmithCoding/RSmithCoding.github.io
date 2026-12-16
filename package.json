@@ -7,7 +7,8 @@
     "check:links": "linkinator dist --recurse --retry --skip \"linkedin\\.com\" --skip \"example\\.com\"",
     "check:a11y": "start-server-and-test \"http-server dist -p 8080 -s\" http://localhost:8080 \"pa11y-ci\"",
     "check:lh": "lhci autorun",
-    "check": "npm run check:html && npm run check:links && npm run check:a11y && npm run check:lh"
+    "check": "npm run check:html && npm run check:links && npm run check:a11y && npm run check:lh",
+    "og-image": "node scripts/og-image.cjs"
   },
   "devDependencies": {
     "@lhci/cli": "0.16.0",

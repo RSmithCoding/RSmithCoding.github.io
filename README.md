@@ -90,6 +90,15 @@ It lists your projects automatically, so it stays in sync with `projects.yaml`. 
 To watch it again, add `?boot` to any URL, e.g. `http://localhost:8000/?boot`.
 To remove it, delete the `{% include "partials/boot.html" %}` line in `templates/base.html`.
 
+### Update the link preview image
+
+`static/og-image.png` is what LinkedIn, Slack and others show when your link is shared. It's a
+screenshot of the Home page, so regenerate it after changing the headline or intro:
+
+```bash
+python -m portfolio build && npm run og-image
+```
+
 ### Add a CV
 
 Put the PDF in `static/` (e.g. `static/russell-smith-cv.pdf`) and set `cv: russell-smith-cv.pdf`
