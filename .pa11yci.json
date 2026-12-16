@@ -1,0 +1,26 @@
+{
+  "defaults": {
+    "standard": "WCAG2AA",
+    "runners": [
+      "axe",
+      "htmlcs"
+    ],
+    "timeout": 30000,
+    "chromeLaunchConfig": {
+      "args": [
+        "--no-sandbox"
+      ]
+    },
+    "hideElements": "figure.diagram svg, .ascii, .boot-screen"
+  },
+  "urls": [
+    "http://localhost:8080/",
+    "http://localhost:8080/projects/",
+    "http://localhost:8080/projects/stock-system-java/",
+    "http://localhost:8080/projects/stock-api/",
+    "http://localhost:8080/projects/gym-app/",
+    "http://localhost:8080/about/",
+    "http://localhost:8080/contact/",
+    "http://localhost:8080/404.html"
+  ]
+}

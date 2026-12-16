@@ -1,0 +1,43 @@
+# About page. Experience entries are PLACEHOLDERS: replace with your own history.
+background:
+  - >-
+    I'm a backend developer who mostly works in Python. I like the unglamorous parts of building
+    software: getting the data model right, making failure modes boring, and leaving systems
+    easier to change than I found them.
+  - >-
+    Most of my work has been on APIs, event-driven data pipelines, and the tooling and
+    observability around them. I'm comfortable owning a service end to end, from schema design
+    and tests through deployment and on-call.
+
+skills:
+  - area: Languages
+    items: [Python, SQL, Bash, TypeScript (working knowledge)]
+  - area: Frameworks
+    items: [FastAPI, Django, Flask, Celery, SQLAlchemy, Pydantic]
+  - area: Data
+    items: [PostgreSQL, Redis, Kafka, data modelling, query tuning]
+  - area: Infrastructure
+    items: [Docker, AWS, GitHub Actions, Terraform, Prometheus, Grafana]
+  - area: Practices
+    items: [Test-driven development, API design, observability, code review, incident response]
+
+experience:
+  - role: Senior Backend Engineer
+    org: Example Logistics Ltd
+    start: "2023-03"
+    highlights:
+      - Led the move of order processing to an event-driven architecture.
+      - Cut p95 API latency by 85% through query tuning and async workers.
+  - role: Backend Engineer
+    org: Example Analytics Co
+    start: "2020-06"
+    end: "2023-02"
+    highlights:
+      - Built and ran streaming ingestion pipelines handling 1B+ events a month.
+      - Introduced contract tests between services, halving integration incidents.
+  - role: Junior Python Developer
+    org: Example Digital Agency
+    start: "2018-09"
+    end: "2020-05"
+    highlights:
+      - Built Django sites and REST APIs for client projects.

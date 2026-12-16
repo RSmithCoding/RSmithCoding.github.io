@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set title = "Contact" %}
+{% set description = "Get in touch with " ~ site.name ~ " by email, GitHub or LinkedIn." %}
+{% block content %}
+<section class="wrap page-head">
+  <p class="prompt-line" aria-hidden="true">contact --list</p>
+  <h1>Get in touch</h1>
+  <p class="lede">Open to backend and platform roles, and happy to talk about APIs, data pipelines or reliability work. Email is the fastest way to reach me.</p>
+</section>
+<section class="wrap section" aria-label="Contact methods">
+  <ul class="contact-list">
+    <li>
+      <span class="contact-label">email</span>
+      <a class="contact-value" href="mailto:{{ site.email }}">{{ site.email }}</a>
+    </li>
+    <li>
+      <span class="contact-label">github</span>
+      <a class="contact-value" href="{{ site.github }}" rel="me">{{ site.github | string | replace("https://", "") }}</a>
+    </li>
+    <li>
+      <span class="contact-label">linkedin</span>
+      <a class="contact-value" href="{{ site.linkedin }}" rel="me">{{ site.linkedin | string | replace("https://", "") | replace("www.", "") }}</a>
+    </li>
+    {% if site.location %}
+    <li>
+      <span class="contact-label">location</span>
+      <span class="contact-value">{{ site.location }}</span>
+    </li>
+    {% endif %}
+  </ul>
+</section>
+{% endblock %}

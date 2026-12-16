@@ -1,0 +1,47 @@
+# About page. Background and skills come from the GitHub profile README.
+background:
+  - >-
+    I spent 19 years in the flooring industry. I managed a flooring shop, then moved to a
+    distributor, where for the last 8 years I worked in the transport office, sharing
+    responsibility for the drivers, the fleet and compliance.
+  - >-
+    Along the way I started writing small programs to solve problems I saw at work: a laminate
+    calculator for the shop counter, and a stair nosings calculator for the sales team. It fed a
+    long-time passion for coding, and I'm now focused on a career change into software
+    development.
+  - >-
+    I started with Python and I'm now learning Java, working towards Spring Boot and REST APIs. My
+    stock management system shows the path: a Python console app, rewritten in Java, moved onto a
+    database, and now a Spring Boot REST API.
+skills:
+  - area: Languages
+    items: [Python, Java, SQL, HTML, CSS]
+  - area: Frameworks
+    items: [Spring Boot, Tkinter]
+  - area: Data
+    items: [SQLite, Spring Data JPA, JDBC, H2, pandas, JSON]
+  - area: Infrastructure
+    items: [Git and GitHub, GitHub Pages, Maven, IntelliJ IDEA, Jupyter]
+  - area: Practices
+    items: [Object-oriented programming, Layered design and the repository pattern, "Algorithms (searching, greedy, sorting)", Input validation and error handling]
+experience:
+  - role: Software development (self-taught)
+    org: Career change
+    start: "2022-08"
+    highlights:
+      - Built 14 public projects, from my first Python calculator to a Spring Boot REST API
+      - Rewrote my stock system from Python to Java, then moved it onto SQLite and Spring Boot
+      - Solved algorithm problems drawn from my own work, from drivers' hours to binary search
+  - role: Transport office
+    org: Headlam / Mercado
+    start: "2018-08"
+    end: "2026-10"
+    highlights:
+      - Shared responsibility for drivers, the fleet and compliance
+      - Wrote a stair nosings calculator to speed up the sales team's orders
+  - role: Shop manager
+    org: The Carpet Warehouse
+    start: "2008-03"
+    end: "2018-08"
+    highlights:
+      - Ran a flooring shop, working out packs and prices for customers' rooms every day, which later became my first Python program

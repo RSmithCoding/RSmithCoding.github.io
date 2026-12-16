@@ -1,0 +1,30 @@
+# Site profile. Replace placeholder contact details with your own.
+name: Russell Smith
+headline: Python backend developer — APIs, data pipelines, and systems that stay up
+intro: >-
+  I design and build the parts of software people rarely see: APIs, data pipelines, and the
+  infrastructure that keeps them fast and reliable. I care about clear data models, boring
+  deployments, and systems that are easy to debug at 3am.
+location: United Kingdom
+email: russell@example.com            # PLACEHOLDER
+github: https://github.com/russellsmith         # PLACEHOLDER
+linkedin: https://www.linkedin.com/in/russellsmith  # PLACEHOLDER
+# cv: russell-smith-cv.pdf            # Put the PDF in static/ and uncomment to show "Download CV"
+# Optional ASCII-art banner shown on Home (generated with pyfiglet, font ansi_shadow).
+# Remove it to show your name as plain text.
+banner: |
+  ██████╗ ██╗   ██╗███████╗███████╗███████╗██╗     ██╗
+  ██╔══██╗██║   ██║██╔════╝██╔════╝██╔════╝██║     ██║
+  ██████╔╝██║   ██║███████╗███████╗█████╗  ██║     ██║
+  ██╔══██╗██║   ██║╚════██║╚════██║██╔══╝  ██║     ██║
+  ██║  ██║╚██████╔╝███████║███████║███████╗███████╗███████╗
+  ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚══════╝╚══════╝╚══════╝╚══════╝
+  
+  ███████╗███╗   ███╗██╗████████╗██╗  ██╗
+  ██╔════╝████╗ ████║██║╚══██╔══╝██║  ██║
+  ███████╗██╔████╔██║██║   ██║   ███████║
+  ╚════██║██║╚██╔╝██║██║   ██║   ██╔══██║
+  ███████║██║ ╚═╝ ██║██║   ██║   ██║  ██║
+  ╚══════╝╚═╝     ╚═╝╚═╝   ╚═╝   ╚═╝  ╚═╝
+  
+description: Russell Smith is a Python backend developer building APIs, data pipelines, and reliable systems.

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="term">
+    <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="title">{{ handle }}@portfolio: ~</span></div>
+    <div class="term-body">
+      <p class="prompt-line"><span class="ps1" aria-hidden="true">$ </span>whoami</p>
+      <h1 id="hero-title">{% if site.banner %}<span class="visually-hidden">{{ site.name }}</span><span class="ascii" aria-hidden="true">{{ site.banner }}</span>{% else %}{{ site.name }}{% endif %}</h1>
+      <p class="headline">{{ site.headline }}</p>
+      <p class="intro">{{ site.intro }}</p>
+      <div class="actions">
+        <a class="button button-primary" href="{{ url('projects/') }}">View projects</a>
+        <a class="button button-secondary" href="{{ url('contact/') }}">Get in touch</a>
+      </div>
+      <p class="prompt-line" aria-hidden="true"><span class="ps1">$</span><span class="cursor"></span></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" aria-labelledby="featured-title">
+  <div class="section-head">
+    <h2 id="featured-title">Featured projects</h2>
+    <a class="section-link" href="{{ url('projects/') }}">All projects</a>
+  </div>
+  <div class="card-grid">
+    {% for project in projects %}{% include "partials/project_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+<article class="card">
+  <div class="card-bar">
+    <span class="card-path" aria-hidden="true">~/projects/{{ project.slug }}</span>
+    {% if project.sample %}<span class="badge">Sample project</span>{% endif %}
+    {% if project.status == "in progress" %}<span class="badge badge-wip">In progress</span>{% endif %}
+  </div>
+  <div class="card-body">
+    {% set h = card_heading | default("h3") %}<{{ h }} class="card-title"><a href="{{ url('projects/' ~ project.slug ~ '/') }}">{{ project.title }}</a></{{ h }}>
+    <p class="card-summary">{{ project.summary }}</p>
+    <ul class="tags" aria-label="Stack">
+      {% for tech in project.stack %}<li>{{ tech }}</li>{% endfor %}
+    </ul>
+  </div>
+</article>

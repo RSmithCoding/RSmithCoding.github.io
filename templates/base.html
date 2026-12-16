@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include "partials/meta.html" %}
+  <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}
+  try{var s=sessionStorage;if((/[?&]boot\b/.test(location.search)||!s.getItem("booted"))&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("boot-pending");s.setItem("booted","1")}catch(e){}</script>
+  <link rel="icon" href="{{ url('favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url('css/site.css') }}">
+  <script src="{{ url('js/theme.js') }}" defer></script>
+  <script src="{{ url('js/boot.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% include "partials/header.html" %}
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  {% include "partials/footer.html" %}
+  {% include "partials/boot.html" %}
+</body>
+</html>

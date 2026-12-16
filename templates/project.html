@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% set title = project.title %}
+{% set description = project.summary %}
+{% block content %}
+<article class="wrap project">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url('projects/') }}">All projects</a>
+  </nav>
+  <header class="page-head">
+    <h1>{{ project.title }}</h1>
+    <p class="lede">{{ project.summary }}</p>
+    {% if project.sample %}
+    <p class="notice"><strong>Sample project.</strong> This is placeholder content showing the page structure; it will be replaced with real work.</p>
+    {% endif %}
+    {% if project.status == "in progress" %}
+    <p class="status-line"><span class="badge badge-wip">In progress</span> Still being built: the repository shows the latest state.</p>
+    {% endif %}
+    <ul class="tags" aria-label="Stack">
+      {% for tech in project.stack %}<li>{{ tech }}</li>{% endfor %}
+    </ul>
+  </header>
+
+  <section aria-labelledby="problem">
+    <h2 id="problem">Problem</h2>
+    <p>{{ project.problem }}</p>
+  </section>
+
+  <section aria-labelledby="architecture">
+    <h2 id="architecture">Architecture</h2>
+    {% if diagram %}
+    <figure class="diagram term">
+      <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="title">architecture.svg</span></div>
+      {{ diagram }}
+      <figcaption>{{ project.architecture.description }}</figcaption>
+    </figure>
+    {% else %}
+    <p>{{ project.architecture.description }}</p>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="tradeoffs">
+    <h2 id="tradeoffs">Key trade-offs</h2>
+    <dl class="tradeoffs">
+      {% for t in project.tradeoffs %}
+      <div class="tradeoff">
+        <dt>{{ t.decision }}</dt>
+        <dd>{{ t.rationale }}</dd>
+      </div>
+      {% endfor %}
+    </dl>
+  </section>
+
+  <section aria-labelledby="stack">
+    <h2 id="stack">Stack</h2>
+    <ul class="stack-list">
+      {% for tech in project.stack %}<li>{{ tech }}</li>{% endfor %}
+    </ul>
+  </section>
+
+  <section aria-labelledby="outcomes">
+    <h2 id="outcomes">Outcomes</h2>
+    <ul class="outcomes">
+      {% for o in project.outcomes %}
+      <li>{% if o.metric %}<span class="metric">[{{ o.metric }}]</span> {% endif %}{{ o.text }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if project.learned %}
+  <section aria-labelledby="learned">
+    <h2 id="learned">What I learned</h2>
+    <ul class="learned">
+      {% for item in project.learned %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="source">
+    <h2 id="source">Source</h2>
+    {% if project.repo %}
+    <p><a class="button button-secondary" href="{{ project.repo }}">View the repository<span class="visually-hidden"> for {{ project.title }}</span></a></p>
+    {% else %}
+    <p class="private-note"><strong>Source is private.</strong> {{ project.private_note }}</p>
+    {% endif %}
+  </section>
+</article>
+{% endblock %}

@@ -1,0 +1,30 @@
+# Site profile.
+name: Russell Smith
+headline: Career changer building backend software in Python and Java, after 19 years in flooring and transport
+intro: >-
+  I spent 19 years in the flooring industry, running a shop and then sharing responsibility for
+  drivers, the fleet and compliance in a distributor's transport office. Along the way I wrote
+  small programs to fix problems I saw at work. Now I'm moving into software development full
+  time: Python first, and now Java, Spring Boot and REST APIs.
+email: rsmith8105@gmail.com
+github: https://github.com/RSmithCoding
+linkedin: https://www.linkedin.com/in/russell-smith-9385a3452/
+# cv: russell-smith-cv.pdf            # Put the PDF in static/ and uncomment to show "Download CV"
+# Optional ASCII-art banner shown on Home (generated with pyfiglet, font ansi_shadow).
+# Remove it to show your name as plain text.
+banner: |
+  ██████╗ ██╗   ██╗███████╗███████╗███████╗██╗     ██╗
+  ██╔══██╗██║   ██║██╔════╝██╔════╝██╔════╝██║     ██║
+  ██████╔╝██║   ██║███████╗███████╗█████╗  ██║     ██║
+  ██╔══██╗██║   ██║╚════██║╚════██║██╔══╝  ██║     ██║
+  ██║  ██║╚██████╔╝███████║███████║███████╗███████╗███████╗
+  ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚══════╝╚══════╝╚══════╝╚══════╝
+  
+  ███████╗███╗   ███╗██╗████████╗██╗  ██╗
+  ██╔════╝████╗ ████║██║╚══██╔══╝██║  ██║
+  ███████╗██╔████╔██║██║   ██║   ███████║
+  ╚════██║██║╚██╔╝██║██║   ██║   ██╔══██║
+  ███████║██║ ╚═╝ ██║██║   ██║   ██║  ██║
+  ╚══════╝╚═╝     ╚═╝╚═╝   ╚═╝   ╚═╝  ╚═╝
+  
+description: Russell Smith, career changer into backend development. Projects in Python and Java, from stock systems to a Spring Boot REST API.

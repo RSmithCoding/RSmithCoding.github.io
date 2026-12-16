@@ -1,0 +1,15 @@
+{% set page_title = (title ~ " · " ~ site.name) if title is defined else (site.name ~ " · " ~ site.headline) %}
+{% set page_desc = description if description is defined else site.description %}
+<title>{{ page_title }}</title>
+<meta name="description" content="{{ page_desc }}">
+<meta name="author" content="{{ site.name }}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3eedc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#090c09" media="(prefers-color-scheme: dark)">
+{% if has_site_url and route != "404.html" %}<link rel="canonical" href="{{ abs_url(route) }}">{% endif %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ page_title }}">
+<meta property="og:description" content="{{ page_desc }}">
+<meta property="og:image" content="{{ abs_url('og-image.png') }}">
+{% if has_site_url %}<meta property="og:url" content="{{ abs_url(route) }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image">

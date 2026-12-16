@@ -1,0 +1,15 @@
+{# Fake boot log. Inert until static/js/boot.js plays it once per browser session. #}
+<template id="boot-log">
+  <p>RS-BIOS v{{ year }}.11  (c) {{ year }} {{ site.name }}</p>
+  <p>CPU0: python3 backend core .... <span class="b-ok">OK</span></p>
+  <p>Memory test: 65536K ........... <span class="b-ok">OK</span></p>
+  <p></p>
+  <p>Booting /vmlinuz-portfolio root=/dev/content ro quiet</p>
+{% for p in all_projects %}
+  <p><span class="b-ok">[  OK  ]</span> Started {{ p.slug }}.service <span class="b-dim">- {{ p.stack[:3] | join(", ") }}</span></p>
+{% endfor %}
+  <p><span class="b-ok">[  OK  ]</span> Mounted /about.</p>
+  <p><span class="b-ok">[  OK  ]</span> Reached target contact.target.</p>
+  <p></p>
+  <p>{{ handle }}@portfolio login: guest<span class="cursor"></span></p>
+</template>

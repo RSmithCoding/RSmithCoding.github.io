@@ -1,0 +1,9 @@
+[project]
+name = "portfolio"
+version = "1.0.0"
+description = "Static portfolio site generator for Russell Smith"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

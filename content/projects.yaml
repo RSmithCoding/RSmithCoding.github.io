@@ -1,0 +1,390 @@
+# Projects, written from the READMEs and code of github.com/RSmithCoding.
+# Exactly one of `repo` or `private_note` is required. Diagrams live in content/diagrams/<slug>.svg.
+# `status: in progress` shows an "In progress" badge. `learned` adds a "What I learned" section.
+projects:
+  - slug: stock-api
+    title: Stock API (Spring Boot)
+    summary: My stock management system rebuilt as a Spring Boot REST API, with JPA, transactions, JSON errors and a Postman collection.
+    featured: true
+    status: in progress
+    order: 1
+    problem: >-
+      The third version of my stock system: turn the Java console app's menu into a REST API,
+      so the same products, stock rules and sales history can be used by any client. I'm using it
+      to learn Spring Boot and how real backend services are structured.
+    architecture:
+      description: >-
+        Two controllers receive requests and return JSON: /products for listing, looking up,
+        adding, selling and receiving stock, and /history for sales and deliveries with totals,
+        filtered by type. StockService holds the stock rules and records every sale and delivery
+        through HistoryService. Each service uses its own Spring Data JPA repository over an H2
+        database. Custom exceptions are turned into JSON errors (404, 400, 409) by one global
+        exception handler.
+    tradeoffs:
+      - decision: Sell and receive are @Transactional
+        rationale: >-
+          Updating the stock and recording the history either both succeed or both fail, so the
+          stock level and the history can never get out of step.
+      - decision: Reuse the layers from the console version (controller → service → repository)
+        rationale: >-
+          The Java console app was already split this way, so moving to Spring was mostly a
+          matter of swapping parts: Main became controllers, Stock and History became services,
+          and hand-written JDBC became Spring Data JPA.
+      - decision: One global exception handler with a custom exception per error
+        rationale: >-
+          The service just throws a meaningful exception, and every endpoint returns errors in the
+          same JSON shape with the right HTTP status, instead of each method building its own
+          response.
+      - decision: An in-memory H2 database for now
+        rationale: >-
+          It's quick to restart and inspect through the H2 console while learning. The cost is
+          that data resets on every restart, so phase 4 moves to PostgreSQL.
+    stack: [Java, Spring Boot, Spring Data JPA, H2, Maven, Postman]
+    outcomes:
+      - metric: 9 endpoints
+        text: "for products, sales, deliveries and history: 7 under /products and 2 under /history, with filtering by sale or delivery."
+      - text: Errors come back as JSON with the right HTTP status (404 not found, 400 bad quantity or not enough stock, 409 duplicate).
+      - text: A Postman collection in the repository covers every endpoint, so anyone can try the API.
+      - text: "Next (phase 4): request validation, JUnit tests, PostgreSQL, and BigDecimal for prices."
+    learned:
+      - REST APIs with path variables, query parameters and JSON request bodies
+      - Dependency injection, and the controller → service → repository → entity layers
+      - Spring Data JPA queries generated from method names, like findByStatus
+      - Optional with orElseThrow instead of returning null
+      - Transactions with @Transactional, and a global exception handler returning ResponseEntity
+    repo: https://github.com/RSmithCoding/stock-api
+
+  - slug: gym-app
+    title: Gym App
+    summary: A command-line workout tracker with a five-table SQLite database. Build sessions, log sets, and see each exercise's progress.
+    featured: true
+    status: in progress
+    order: 2
+    problem: >-
+      I train at the gym and wanted to log workouts and see whether I'm progressing. I also wanted
+      to go further than my first SQLite project with a properly designed database of several
+      linked tables.
+    architecture:
+      description: >-
+        Five linked SQLite tables. Exercises and Sessions are joined by a SessionExercises link
+        table (many-to-many). WorkoutHistory records each time a session is trained, and
+        TrainingLog holds the sets, reps and weight for each exercise in that workout. Foreign
+        keys cascade deletes, so removing a session or exercise also removes the records that
+        depend on it.
+    tradeoffs:
+      - decision: A link table for sessions and exercises instead of storing a list in one column
+        rationale: An exercise can appear in many sessions and a session has many exercises, and a link table keeps that queryable with joins.
+      - decision: Estimate the one-rep max for every set and show the best
+        rationale: >-
+          The heaviest set isn't always the best estimate. Using the Epley formula, 62.5 kg × 8
+          beats 65 kg × 6, so the report checks every set.
+      - decision: Do the report's totals in SQL with GROUP BY, MAX and SUM
+        rationale: The database does the summarising, so the Python code only has to format the results.
+    stack: [Python, SQLite, SQL]
+    outcomes:
+      - text: "Working: exercise library, session builder, training log, and a report per exercise with volume, top weight and estimated 1RM."
+      - text: "Next: progress charts, and viewing a past workout by date. An iPhone version is in development separately."
+    learned:
+      - Designing a relational database with several linked tables
+      - Foreign keys with ON DELETE CASCADE and ON DELETE SET NULL
+      - JOIN, LEFT JOIN, GROUP BY and STRFTIME in queries
+      - Inserting many rows at once with executemany
+    repo: https://github.com/RSmithCoding/gym-app
+
+  - slug: stock-system-java
+    title: Stock Management System (Java)
+    summary: My Python stock manager rewritten in Java, then moved onto a SQLite database with JDBC and the repository pattern.
+    featured: true
+    order: 3
+    problem: >-
+      I'd built a stock manager in Python and wanted to learn Java properly. Rewriting something I
+      already understood let me focus on the language, then on databases, in stages.
+    architecture:
+      description: >-
+        Main handles the menu and checks input. Stock and History hold the business rules, and
+        each uses its own repository class (ProductRepository, HistoryRepository) to run SQL
+        through JDBC against SQLite. Database opens connections, creates the tables on first run
+        and adds three starter products.
+    tradeoffs:
+      - decision: Keep all SQL in repository classes
+        rationale: >-
+          Main has no stock logic and no SQL, and the business rules don't know about the
+          database. The same layout carried straight over to Spring Boot in stock-api.
+      - decision: PreparedStatements with ? placeholders for every query
+        rationale: Values are never pasted into SQL, so product names can't break or inject into a query.
+      - decision: Catch SQLException in one place and return to the menu
+        rationale: A database error shows a message instead of ending the program.
+    stack: [Java, SQLite, JDBC, IntelliJ IDEA]
+    outcomes:
+      - text: "Phases 1 and 2 complete: a console app with the same features as the Python version, now saving to SQLite."
+      - text: Continued as a Spring Boot REST API in Stock API, which reuses the same layered design.
+    learned:
+      - Static typing, access modifiers, constructors and generics, coming from Python
+      - try-with-resources, PreparedStatement, executeQuery and executeUpdate
+      - The repository pattern, and why objects loaded from a database must be saved back
+      - Working on a feature branch and merging into main
+    repo: https://github.com/RSmithCoding/stock-system-java
+
+  - slug: stock-system-python
+    title: Stock Management System (Python)
+    summary: A command-line stock manager for a small shop, with sales, deliveries, reorder warnings and history. My first object-oriented project.
+    order: 4
+    problem: >-
+      A small shop needs to sell stock, take in deliveries, know when to reorder and see what it
+      has sold. I designed the classes myself from a written brief, as my first object-oriented
+      program built from scratch.
+    architecture:
+      description: >-
+        Product and Stock (stock.py) hold the stock rules, and HistoryItem and History
+        (history.py) log every sale and delivery with a timestamp. storage.py saves both to JSON
+        after every change and loads them on start-up. main.py runs the menu and input checks, and
+        contains no stock logic.
+    tradeoffs:
+      - decision: Objects calculate their own values
+        rationale: Reports ask each product or history entry for its value, so the rules for an item live in one place, its own class.
+      - decision: Save to JSON after every change
+        rationale: Nothing is lost if the program closes. If a file is missing or corrupt, it starts with default stock instead of crashing.
+    stack: [Python, OOP, JSON]
+    outcomes:
+      - text: Sell, receive, add, report, reorder and history commands, with input that keeps asking until it's valid.
+      - text: Later rewritten in Java, then as a Spring Boot API.
+    learned:
+      - Designing classes from a brief, and when to use self
+      - Turning objects into dictionaries to save them as JSON
+      - Handling FileNotFoundError and JSONDecodeError
+    repo: https://github.com/RSmithCoding/stock_system_oop
+
+  - slug: stair-nosings-calculator
+    title: Stair Nosings Calculator
+    summary: Turns a list of stair nosing lengths into a grouped order summary with a PDF, built for a flooring distributor's sales team.
+    order: 5
+    problem: >-
+      At the flooring distributor, nosing orders arrived as lists of individual lengths, sent
+      however the customer liked. Sales staff had to group and count matching sizes by hand before
+      ordering from the manufacturer, which was slow and easy to get wrong.
+    architecture:
+      description: >-
+        A command-line loop collects sizes (with R to remove the last one and D for done), groups
+        them with collections.Counter, totals the length and can export the summary as a PDF with
+        fpdf. A Tkinter desktop version has been started.
+    tradeoffs:
+      - decision: Normalise sizes before grouping
+        rationale: 0.9 and 0.900 count as the same size however the customer wrote it, and anything that isn't a number is ignored, so a typo can't break the order.
+      - decision: collections.Counter instead of hand-written counting
+        rationale: Grouping and counting is one line, which leaves less room for mistakes.
+    stack: [Python, fpdf, Tkinter]
+    outcomes:
+      - text: Order summaries with a quantity per size and a total length, ready to send to the manufacturer as a PDF.
+    learned:
+      - Grouping and counting values with collections.Counter
+      - Creating PDF files from Python
+      - Laying out a Tkinter window with frames and grid
+    repo: https://github.com/RSmithCoding/stair-nosings-calculator
+
+  - slug: algorithm-practice
+    title: Algorithm Practice
+    summary: Algorithm problems taken from my own work in flooring, transport and the gym, such as drivers' hours, fleet inspections and giving change.
+    status: in progress
+    order: 6
+    problem: >-
+      I wanted to practise algorithms on problems I actually understand, so each one comes from
+      real situations I've dealt with: the transport office, the shop counter and the gym.
+    architecture:
+      description: >-
+        One folder per problem, each with my solution and a short write-up. For each problem I
+        work the example out by hand, write the steps as plain-English comments, turn each comment
+        into code, and check the result against the expected answer.
+    tradeoffs:
+      - decision: Real-world problems instead of abstract puzzles
+        rationale: I know what the right answer should be, so I can tell when the code is wrong.
+      - decision: Commit as each part starts working
+        rationale: The commit history shows how each solution was built up, step by step.
+    stack: [Python]
+    outcomes:
+      - metric: 6 of 8
+        text: "solved: fuel economy, change from the till (greedy), drivers' hours, inspections due, personal bests, binary search over 10,000 orders."
+      - text: "Still to do: carpet roll cutting (bin packing) and delivery routes (nearest neighbour)."
+    learned:
+      - Why an overall average isn't the average of averages
+      - Greedy algorithms, binary search and sorting
+      - Working with dates using datetime and timedelta
+    repo: https://github.com/RSmithCoding/algorithm-practice
+
+  - slug: ride-cast
+    title: Ride Cast
+    summary: Compares live weather at three UK and Alpine mountain bike parks side by side, using the Open-Meteo API.
+    order: 7
+    problem: >-
+      Before a ride I'd check the weather in three areas to decide where to go. Ride Cast puts
+      that comparison on one screen. It was my first project using live data from an API.
+    architecture:
+      description: >-
+        Park coordinates are stored in a dictionary. For each of three chosen parks, one reusable
+        function calls the Open-Meteo API with requests and reads the JSON. Lookup tables turn
+        weather codes into descriptions and emojis, and wind degrees into compass points. The
+        results are laid out as a dashboard in the terminal.
+    tradeoffs:
+      - decision: Open-Meteo instead of a keyed weather API
+        rationale: It's free and needs no API key, so anyone can clone and run it.
+      - decision: Lookup dictionaries for codes, emojis and coordinates
+        rationale: Adding a park or a weather code is a data change, not a code change.
+    stack: [Python, requests, REST API]
+    outcomes:
+      - text: Current conditions and an eight-hour forecast for any three of seven bike parks.
+    learned:
+      - Calling a REST API with parameters and handling the JSON response
+      - Converting degrees to compass points with rounding and %
+    repo: https://github.com/RSmithCoding/ride-cast
+
+  - slug: debt-relief
+    title: Debt Relief
+    summary: A command-line budgeting app that stores monthly bills in SQLite and shows what's due in the coming days against your bank balance.
+    order: 8
+    problem: >-
+      I built this for someone who often didn't have enough in the bank when direct debits came
+      out. It shows exactly what's due in the next few days and how much needs to be in the
+      account to cover it.
+    architecture:
+      description: >-
+        Bills are stored in a local SQLite database, created on first run. You choose how many
+        days ahead to look, and it works out that date range with datetime and timedelta, lists the
+        bills that fall in it, and totals them against your balance.
+    tradeoffs:
+      - decision: Match bills by day of the month
+        rationale: Monthly bills land on the same day each month, and this keeps working when the date range crosses the end of a month.
+      - decision: Parameterised queries for every insert and delete
+        rationale: Safe from typos and SQL injection; this was my first time using ? placeholders.
+    stack: [Python, SQLite]
+    outcomes:
+      - text: Add, list and remove bills, and see what's due, the total and your remaining balance for any number of days ahead.
+    learned:
+      - Creating and querying an SQLite database from Python
+      - Working with date ranges using datetime and timedelta
+    repo: https://github.com/RSmithCoding/debt-relief
+
+  - slug: lost-location-game
+    title: Lost
+    summary: A geography game that drops you at a random spot in Google Street View. Guess the city or the country to win.
+    order: 9
+    problem: >-
+      I wanted a project to practise pandas and CSV files. Many datasets include coordinates, and
+      I'd been exploring Street View, so the idea for a guessing game grew from there.
+    architecture:
+      description: >-
+        pandas loads 1,000 locations across 127 countries from a CSV file and picks one at random.
+        The game builds a Google Maps Street View link with urllib.parse, opens it in the browser,
+        then checks guesses typed in the terminal.
+    tradeoffs:
+      - decision: Open Street View in the browser instead of embedding a map
+        rationale: No API key or GUI needed; a well-built URL does the work.
+      - decision: Use the Mac open command to launch the browser
+        rationale: It was quickest to get working, but it means the game only runs on macOS for now.
+    stack: [Python, pandas, CSV]
+    outcomes:
+      - text: A playable game with unlimited guesses, accepting the city or the country in any capitalisation.
+    learned:
+      - Loading and reading CSV data with pandas
+      - Building URLs with query parameters using urllib.parse
+    repo: https://github.com/RSmithCoding/lost-location-game
+
+  - slug: laminate-calculator
+    title: Laminate Calculator
+    summary: Works out how many packs of laminate a room needs and the total cost. My first finished Python program, later rebuilt with Tkinter.
+    order: 10
+    problem: >-
+      In the flooring shop, working out packs and prices for a customer's room was an everyday
+      job. This was my first finished Python program (August 2022).
+    architecture:
+      description: >-
+        Takes the price per m², the coverage of one pack and the floor area, rounds up to whole
+        packs, and works out the price from the total m² bought. There's a command-line version and
+        a Tkinter desktop version with input checks.
+    tradeoffs:
+      - decision: Always round up to whole packs
+        rationale: You can't buy part of a pack, so the quote has to match what the customer pays for.
+    stack: [Python, Tkinter]
+    outcomes:
+      - text: >-
+          Fixed a pricing bug in November 2026: the original multiplied packs by the price per m²
+          and under-quoted. It now prices the total m² in whole packs.
+    learned:
+      - Rounding up with the math module
+      - Building a basic GUI with Tkinter and showing errors with messagebox
+    repo: https://github.com/RSmithCoding/laminate-calculator
+
+  - slug: working-with-data
+    title: Working with Data
+    summary: Jupyter notebooks where I practise data analysis with pandas, starting with a year of Amazon sales orders.
+    status: in progress
+    order: 11
+    problem: >-
+      Practising data analysis on real-looking datasets: load the data, clean it up, and answer
+      questions about it.
+    architecture:
+      description: >-
+        One notebook per dataset. The first loads 250 Amazon sales orders, filters out cancelled
+        orders, ranks customers by total spend and finds the date range covered.
+    tradeoffs:
+      - decision: Notebooks instead of scripts
+        rationale: The code and its output sit together, and anyone can read the results on GitHub without installing anything.
+    stack: [Python, pandas, Jupyter]
+    outcomes:
+      - text: Analysis of 250 orders, with more notebooks being added as I learn new techniques.
+    learned:
+      - Filtering, grouping, totalling and sorting with pandas
+    repo: https://github.com/RSmithCoding/Working-with-Data
+
+  - slug: webdev
+    title: Web Development Practice
+    summary: HTML and CSS practice pages, from my first web page in 2022 to a styled car competition site. Live on GitHub Pages.
+    order: 12
+    problem: Learning HTML and CSS by building pages, each one using what I'd learned up to that point.
+    architecture:
+      description: >-
+        Three static pages hosted on GitHub Pages: a first web page (2022), a sign-up form, and a
+        car raffle mock-up (2023) with navigation, prize cards, a separate stylesheet, CSS Grid
+        and hover effects.
+    tradeoffs:
+      - decision: Plain HTML and CSS with no framework
+        rationale: To learn what the browser does before reaching for tools that hide it.
+    stack: [HTML, CSS, GitHub Pages]
+    outcomes:
+      - text: Three pages live on GitHub Pages.
+    learned:
+      - Laying out a page with CSS Grid, and :hover and :active states
+    repo: https://github.com/RSmithCoding/WebDev
+
+  - slug: dumb-quest
+    title: The Dumb Quest
+    summary: A tongue-in-cheek text adventure with character creation, an inventory and luck-based, turn-by-turn combat.
+    order: 13
+    problem: >-
+      An early project (September 2022), written with a bit of humour as a fun way to practise
+      Python basics.
+    architecture:
+      description: >-
+        You split 50 points between Strength and Luck, get a random bonus, and make choices at a
+        mysterious chest. Combat is turn-based: whoever has more Luck strikes first, and each hit is
+        Strength plus a random bonus. Running away depends on your Luck.
+    tradeoffs:
+      - decision: Randomness on top of fixed stats
+        rationale: Every character and fight plays a little differently, while your choices still matter.
+    stack: [Python]
+    outcomes:
+      - text: The first chapter is playable from start to finish. Kept to show where I started.
+    repo: https://github.com/RSmithCoding/dumb-quest
+
+  - slug: calculator
+    title: Calculator
+    summary: A simple command-line calculator, the first app I completed in Python (September 2022).
+    order: 14
+    problem: My first completed Python app, and my first time writing functions and a menu the user can choose from.
+    architecture:
+      description: A menu of four operations, each with its own function, that asks again if the choice isn't valid.
+    tradeoffs:
+      - decision: One function per operation
+        rationale: Each operation is easy to read and test on its own.
+    stack: [Python]
+    outcomes:
+      - text: Kept to show where I started. Next steps would be decimals and handling division by zero.
+    repo: https://github.com/RSmithCoding/calculator

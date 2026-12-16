@@ -1,0 +1,95 @@
+# Projects. Set `sample: false` (or delete the line) when an entry describes real work.
+# Exactly one of `repo` or `private_note` is required. Diagrams live in content/diagrams/<slug>.svg.
+projects:
+  - slug: order-api
+    title: Order Processing API
+    summary: An async FastAPI service that takes orders, reserves stock, and hands slow work to a task queue so checkout stays fast.
+    sample: true
+    featured: true
+    order: 1
+    problem: >-
+      A growing shop's checkout endpoint did everything inline: stock checks, payment capture,
+      emails and invoice PDFs. Under load, p95 latency climbed past three seconds, and a slow
+      email provider could fail an otherwise good order.
+    architecture:
+      description: >-
+        Clients call a FastAPI service behind a load balancer. The API validates the request,
+        reserves stock and writes the order in a single PostgreSQL transaction, then writes an
+        outbox row. A relay publishes outbox rows to Redis, where Celery workers capture payment,
+        send email, and render invoices, writing status back to PostgreSQL.
+    tradeoffs:
+      - decision: Transactional outbox instead of publishing to the queue directly
+        rationale: Guarantees an order is never committed without its follow-up work being queued (or the reverse), at the cost of a relay process and slight extra latency for side effects.
+      - decision: Row-level locks for stock reservation instead of optimistic retries
+        rationale: Hot products saw heavy contention, and retries amplified load; short SELECT … FOR UPDATE transactions gave predictable behaviour.
+      - decision: Idempotency keys on POST /orders
+        rationale: Lets clients retry safely on timeouts without creating duplicate orders; costs one indexed lookup per request.
+    stack: [Python, FastAPI, PostgreSQL, SQLAlchemy, Celery, Redis, Docker, pytest]
+    outcomes:
+      - metric: 3.1s → 180ms
+        text: p95 checkout latency after moving side effects off the request path.
+      - metric: "0"
+        text: duplicate orders from client retries since idempotency keys shipped.
+      - text: Email or PDF provider outages no longer fail checkouts; jobs retry with backoff.
+    repo: https://github.com/russellsmith/order-api
+
+  - slug: ingest-pipeline
+    title: Event Ingestion Pipeline
+    summary: A streaming pipeline that ingests device events from Kafka into PostgreSQL with idempotent consumers and replayable history.
+    sample: true
+    featured: true
+    order: 2
+    problem: >-
+      Thousands of IoT devices sent telemetry through a cron job that polled an S3 bucket.
+      Data arrived up to an hour late, duplicates skewed reports, and a failed run meant manual
+      backfills.
+    architecture:
+      description: >-
+        Devices publish events to a Kafka topic partitioned by device ID. A pool of Python
+        consumers validates each event against a schema, deduplicates on event ID, and upserts
+        batches into partitioned PostgreSQL tables. Invalid events go to a dead-letter topic.
+        Consumer lag and throughput are exported to Prometheus.
+    tradeoffs:
+      - decision: At-least-once delivery with idempotent upserts instead of exactly-once semantics
+        rationale: Much simpler to operate; duplicates are absorbed by a unique constraint on event ID, so replays are always safe.
+      - decision: Partition by device ID
+        rationale: Preserves per-device ordering, which downstream calculations rely on, at the risk of hot partitions for very chatty devices.
+      - decision: Batch commits of 500 events or 1 second
+        rationale: Balances PostgreSQL write efficiency against end-to-end freshness.
+    stack: [Python, Kafka, PostgreSQL, Pydantic, Prometheus, Grafana, Docker Compose]
+    outcomes:
+      - metric: 60 min → 4 s
+        text: typical end-to-end data freshness.
+      - metric: 12k events/s
+        text: sustained on three consumer instances in load tests.
+      - text: Backfills became a single offset reset instead of a manual script.
+    repo: https://github.com/russellsmith/ingest-pipeline
+
+  - slug: edge-gateway
+    title: Rate-Limiting Edge Gateway
+    summary: A lightweight API gateway with token-bucket rate limiting, request tracing, and per-client metrics for a set of internal services.
+    sample: true
+    featured: true
+    order: 3
+    problem: >-
+      Several internal services exposed public endpoints, each with its own ad-hoc throttling
+      and logging. One misbehaving client could saturate a service, and there was no single
+      place to see who was calling what.
+    architecture:
+      description: >-
+        An async Python gateway sits in front of the upstream services. Each request is
+        authenticated by API key, checked against a Redis-backed token bucket (an atomic Lua
+        script), given a trace ID, and proxied upstream. The gateway emits OpenTelemetry traces
+        and Prometheus metrics labelled by client and route.
+    tradeoffs:
+      - decision: Central Redis token bucket instead of per-instance in-memory limits
+        rationale: Limits stay correct as the gateway scales horizontally; adds about 1 ms per request and a Redis dependency, mitigated by fail-open with alerting.
+      - decision: Build a small gateway instead of adopting a full API management product
+        rationale: The needs were narrow and the team knew Python well; a few hundred lines were easier to own than a new platform.
+    stack: [Python, Starlette, httpx, Redis, Lua, OpenTelemetry, Prometheus]
+    outcomes:
+      - metric: 99.95%
+        text: upstream availability over the following quarter, up from 99.6%.
+      - text: Noisy-neighbour incidents dropped to zero; clients get clear 429 responses with Retry-After headers.
+      - text: One dashboard now shows traffic, errors and latency for every client.
+    private_note: Built for an employer; the design is described here, but the code can't be published.

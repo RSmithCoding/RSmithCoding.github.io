@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% set title = "About" %}
+{% set description = "Background, skills and experience of " ~ site.name ~ ", " ~ site.headline %}
+{% block content %}
+<section class="wrap page-head">
+  <p class="prompt-line" aria-hidden="true">cat ~/README.md</p>
+  <h1>About</h1>
+  {% for para in about.background %}<p{% if loop.first %} class="lede"{% endif %}>{{ para }}</p>{% endfor %}
+  {% if site.cv %}
+  <p><a class="button button-secondary" href="{{ url(site.cv) }}" download>Download CV</a></p>
+  {% endif %}
+</section>
+
+<section class="wrap section" aria-labelledby="skills">
+  <h2 id="skills">Skills</h2>
+  <div class="skills">
+    {% for group in about.skills %}
+    <div class="skill-group">
+      <h3>{{ group.area }}</h3>
+      <ul class="tags">{% for item in group.items %}<li>{{ item }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap section" aria-labelledby="experience">
+  <h2 id="experience">Experience</h2>
+  <p class="prompt-line" aria-hidden="true">git log --graph --oneline career</p>
+  <ol class="gitlog">
+    {% for job in about.experience %}
+    <li class="commit">
+      <p class="commit-head" aria-hidden="true"><span class="star">*</span>{{ (job.role ~ job.org ~ job.start) | shorthash }}{% if not job.end %} <span class="ref">(HEAD -&gt; current)</span>{% endif %}</p>
+      <h3>{{ job.role }} <span class="org">@ {{ job.org }}</span></h3>
+      <p class="dates"><time datetime="{{ job.start }}">{{ job.start | ym }}</time> – {% if job.end %}<time datetime="{{ job.end }}">{{ job.end | ym }}</time>{% else %}Present{% endif %}</p>
+      <ul>{% for h in job.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

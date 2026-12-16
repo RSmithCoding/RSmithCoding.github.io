@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% set title = "Projects" %}
+{% set card_heading = "h2" %}
+{% set description = "Backend projects by " ~ site.name ~ ": APIs, data pipelines and infrastructure, with architecture and trade-offs." %}
+{% block content %}
+<section class="wrap page-head">
+  <p class="prompt-line" aria-hidden="true">ls -l ~/projects</p>
+  <h1>Projects</h1>
+  <p class="lede">Each project covers the problem, the architecture, the trade-offs I made, and what changed as a result.</p>
+</section>
+<section class="wrap section" aria-label="All projects">
+  <div class="card-grid">
+    {% for project in projects %}{% include "partials/project_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% set title = "Page not found" %}
+{% set description = "That page doesn't exist." %}
+{% block content %}
+<section class="wrap page-head not-found">
+  <p class="prompt-line" aria-hidden="true">cd ./requested-page</p>
+  <p class="err">bash: cd: no such file or directory (exit 404)</p>
+  <h1>Page not found</h1>
+  <p class="lede">That page doesn't exist, or it has moved.</p>
+  <div class="actions">
+    <a class="button button-primary" href="{{ url() }}">Go to home</a>
+    <a class="button button-secondary" href="{{ url('projects/') }}">Browse projects</a>
+  </div>
+</section>
+{% endblock %}

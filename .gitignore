@@ -1,0 +1,13 @@
+.venv/
+venv/
+dist/
+node_modules/
+__pycache__/
+*.pyc
+*.egg-info/
+.lighthouseci/
+.pytest_cache/
+.DS_Store
+*.log
+.env*
+.claude/settings.local.json
