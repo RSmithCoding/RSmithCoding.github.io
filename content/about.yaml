@@ -10,27 +10,27 @@ background:
     long-time passion for coding, and I'm now focused on a career change into software
     development.
   - >-
-    I started with Python and I'm now learning Java, working towards Spring Boot and REST APIs. My
-    stock management system shows the path: a Python console app, rewritten in Java, moved onto a
-    database, and now a Spring Boot REST API.
+    I started with Python, moved on to Java, and I now build tested REST APIs with Spring Boot and
+    PostgreSQL. My stock management system shows the path: a Python console app, rewritten in
+    Java, moved onto a database, and now a Spring Boot REST API with a full test suite.
 skills:
   - area: Languages
-    items: [Python, Java, SQL, HTML, CSS]
+    items: [Java, Python, SQL, HTML, CSS]
   - area: Frameworks
-    items: [Spring Boot, Tkinter]
+    items: [Spring Boot, Bean Validation, JUnit 5, Mockito, MockMvc, Tkinter, requests]
   - area: Data
-    items: [SQLite, Spring Data JPA, JDBC, H2, pandas, JSON]
+    items: [PostgreSQL, SQLite, H2, Spring Data JPA, JDBC, pandas]
   - area: Infrastructure
-    items: [Git and GitHub, GitHub Pages, Maven, IntelliJ IDEA, Jupyter]
+    items: [Maven, Git and GitHub, GitHub Pages, IntelliJ IDEA, Postman, Jupyter]
   - area: Practices
-    items: [Object-oriented programming, Layered design and the repository pattern, "Algorithms (searching, greedy, sorting)", Input validation and error handling]
+    items: [Object-oriented programming, REST APIs, "Layered architecture (controller, service, repository)", Dependency injection, Transactions, Unit and integration testing, "Algorithms (searching, greedy, sorting)", Input validation and error handling]
 experience:
   - role: Software development (self-taught)
     org: Career change
     start: "2022-08"
     highlights:
       - Built 14 public projects, from my first Python calculator to a Spring Boot REST API
-      - Rewrote my stock system from Python to Java, then moved it onto SQLite and Spring Boot
+      - Rebuilt my stock system from a Python console app into a tested Spring Boot REST API on PostgreSQL
       - Solved algorithm problems drawn from my own work, from drivers' hours to binary search
   - role: Transport office
     org: Headlam / Mercado

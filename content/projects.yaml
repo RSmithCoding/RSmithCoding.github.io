@@ -4,62 +4,134 @@
 projects:
   - slug: stock-api
     title: Stock API (Spring Boot)
-    summary: My stock management system rebuilt as a Spring Boot REST API, with JPA, transactions, JSON errors and a Postman collection.
+    summary: My stock system as a tested Spring Boot REST API on PostgreSQL, with validation, transactions, exact money values and JSON errors.
     featured: true
     status: in progress
     order: 1
     problem: >-
-      The third version of my stock system: turn the Java console app's menu into a REST API,
-      so the same products, stock rules and sales history can be used by any client. I'm using it
-      to learn Spring Boot and how real backend services are structured.
+      The third version of my stock system: turn the Java console app's menu into a REST API, so
+      the same products, stock rules and sales history can be used by any client. I'm using it to
+      learn Spring Boot and how real backend services are built, tested and connected to a
+      production database.
     architecture:
       description: >-
-        Two controllers receive requests and return JSON: /products for listing, looking up,
-        adding, selling and receiving stock, and /history for sales and deliveries with totals,
-        filtered by type. StockService holds the stock rules and records every sale and delivery
-        through HistoryService. Each service uses its own Spring Data JPA repository over an H2
-        database. Custom exceptions are turned into JSON errors (404, 400, 409) by one global
+        Two controllers receive requests, validate them with Bean Validation and return JSON:
+        /products for listing, looking up, adding, selling and receiving stock, and /history for
+        sales and deliveries with totals, filtered by type. StockService holds the stock rules and
+        records every sale and delivery through HistoryService. Each service uses its own Spring
+        Data JPA repository over PostgreSQL; the tests run against an in-memory H2 database
+        instead. Custom exceptions are turned into JSON errors (400, 404, 409) by one global
         exception handler.
     tradeoffs:
       - decision: Sell and receive are @Transactional
         rationale: >-
           Updating the stock and recording the history either both succeed or both fail, so the
           stock level and the history can never get out of step.
-      - decision: Reuse the layers from the console version (controller → service → repository)
+      - decision: BigDecimal for prices and totals instead of double
         rationale: >-
-          The Java console app was already split this way, so moving to Spring was mostly a
-          matter of swapping parts: Main became controllers, Stock and History became services,
-          and hand-written JDBC became Spring Data JPA.
-      - decision: One global exception handler with a custom exception per error
+          A double can't store most money values exactly, so totals drift by fractions of a
+          penny. BigDecimal keeps every price and total exact.
+      - decision: Validate request bodies before they reach the business logic
         rationale: >-
-          The service just throws a meaningful exception, and every endpoint returns errors in the
-          same JSON shape with the right HTTP status, instead of each method building its own
-          response.
-      - decision: An in-memory H2 database for now
+          @Valid with @NotBlank, @NotNull and @Positive rejects blank names, missing prices and
+          zero or negative quantities with a clear 400 message, so the service only ever sees
+          sensible data.
+      - decision: PostgreSQL for the app, in-memory H2 for the tests
         rationale: >-
-          It's quick to restart and inspect through the H2 console while learning. The cost is
-          that data resets on every restart, so phase 4 moves to PostgreSQL.
-    stack: [Java, Spring Boot, Spring Data JPA, H2, Maven, Postman]
+          Data now survives restarts like a real service, while the tests stay fast and need no
+          database or password. The password comes from an environment variable, never the
+          repository.
+      - decision: Constructor injection everywhere
+        rationale: >-
+          Every class receives what it needs through its constructor, which is also what makes
+          StockService easy to test with Mockito mocks in place of the real repositories.
+    stack: [Java, Spring Boot, Spring Data JPA, PostgreSQL, Bean Validation, JUnit 5, Mockito, MockMvc, H2, Maven, Postman]
     outcomes:
+      - metric: 19 tests
+        text: "across unit tests (JUnit), service tests with mocked repositories (Mockito), web-layer tests (MockMvc) and an integration test."
       - metric: 9 endpoints
         text: "for products, sales, deliveries and history: 7 under /products and 2 under /history, with filtering by sale or delivery."
-      - text: Errors come back as JSON with the right HTTP status (404 not found, 400 bad quantity or not enough stock, 409 duplicate).
-      - text: A Postman collection in the repository covers every endpoint, so anyone can try the API.
-      - text: "Next (phase 4): request validation, JUnit tests, PostgreSQL, and BigDecimal for prices."
+      - text: Invalid data, broken JSON and missing products come back as JSON errors with the right status (400, 404, 409).
+      - text: "Phases 1–4 complete. Next: Swagger / OpenAPI docs, tests on every push with GitHub Actions, and Docker."
     learned:
-      - REST APIs with path variables, query parameters and JSON request bodies
+      - REST APIs with path variables, query parameters, JSON request bodies and status codes
       - Dependency injection, and the controller → service → repository → entity layers
       - Spring Data JPA queries generated from method names, like findByStatus
-      - Optional with orElseThrow instead of returning null
-      - Transactions with @Transactional, and a global exception handler returning ResponseEntity
+      - Bean Validation, custom exceptions and a global exception handler
+      - BigDecimal for money, and why double isn't suitable
+      - Testing with JUnit, Mockito mocks and verification, and MockMvc
+      - Connecting Spring to PostgreSQL and keeping the password out of the repository
     repo: https://github.com/RSmithCoding/stock-api
+
+  - slug: stock-system-java
+    title: Stock Management System (Java)
+    summary: My Python stock manager rewritten in Java, then moved onto a SQLite database with JDBC and the repository pattern.
+    featured: true
+    order: 2
+    problem: >-
+      I'd built a stock manager in Python and wanted to learn Java properly. Rewriting something I
+      already understood let me focus on the language, then on databases, in stages.
+    architecture:
+      description: >-
+        Main handles the menu and checks input. Stock and History hold the business rules, and
+        each uses its own repository class (ProductRepository, HistoryRepository) to run SQL
+        through JDBC against SQLite. Database opens connections, creates the tables on first run
+        and adds three starter products.
+    tradeoffs:
+      - decision: Keep all SQL in repository classes
+        rationale: >-
+          Main has no stock logic and no SQL, and the business rules don't know about the
+          database. The same layout carried straight over to Spring Boot in stock-api.
+      - decision: PreparedStatements with ? placeholders for every query
+        rationale: Values are never pasted into SQL, so product names can't break or inject into a query.
+      - decision: Catch SQLException in one place and return to the menu
+        rationale: A database error shows a message instead of ending the program.
+    stack: [Java, SQLite, JDBC, IntelliJ IDEA]
+    outcomes:
+      - text: "Phases 1 and 2 complete: a console app with the same features as the Python version, now saving to SQLite."
+      - text: Continued as Stock API, a tested Spring Boot REST API on PostgreSQL that reuses the same layered design.
+    learned:
+      - Static typing, access modifiers, constructors and generics, coming from Python
+      - try-with-resources, PreparedStatement, executeQuery and executeUpdate
+      - The repository pattern, and why objects loaded from a database must be saved back
+      - Working on a feature branch and merging into main
+    repo: https://github.com/RSmithCoding/stock-system-java
+
+  - slug: stock-system-python
+    title: Stock Management System (Python)
+    summary: A command-line stock manager for a small shop, with sales, deliveries, reorder warnings and history. My first object-oriented project.
+    featured: true
+    order: 3
+    problem: >-
+      A small shop needs to sell stock, take in deliveries, know when to reorder and see what it
+      has sold. I designed the classes myself from a written brief, as my first object-oriented
+      program built from scratch.
+    architecture:
+      description: >-
+        Product and Stock (stock.py) hold the stock rules, and HistoryItem and History
+        (history.py) log every sale and delivery with a timestamp. storage.py saves both to JSON
+        after every change and loads them on start-up. main.py runs the menu and input checks, and
+        contains no stock logic.
+    tradeoffs:
+      - decision: Objects calculate their own values
+        rationale: Reports ask each product or history entry for its value, so the rules for an item live in one place, its own class.
+      - decision: Save to JSON after every change
+        rationale: Nothing is lost if the program closes. If a file is missing or corrupt, it starts with default stock instead of crashing.
+    stack: [Python, OOP, JSON]
+    outcomes:
+      - text: Sell, receive, add, report, reorder and history commands, with input that keeps asking until it's valid.
+      - text: Later rewritten in Java, then rebuilt as a tested Spring Boot REST API on PostgreSQL.
+    learned:
+      - Designing classes from a brief, and when to use self
+      - Turning objects into dictionaries to save them as JSON
+      - Handling FileNotFoundError and JSONDecodeError
+    repo: https://github.com/RSmithCoding/stock_system_oop
 
   - slug: gym-app
     title: Gym App
     summary: A command-line workout tracker with a five-table SQLite database. Build sessions, log sets, and see each exercise's progress.
-    featured: true
     status: in progress
-    order: 2
+    order: 4
     problem: >-
       I train at the gym and wanted to log workouts and see whether I'm progressing. I also wanted
       to go further than my first SQLite project with a properly designed database of several
@@ -90,69 +162,6 @@ projects:
       - JOIN, LEFT JOIN, GROUP BY and STRFTIME in queries
       - Inserting many rows at once with executemany
     repo: https://github.com/RSmithCoding/gym-app
-
-  - slug: stock-system-java
-    title: Stock Management System (Java)
-    summary: My Python stock manager rewritten in Java, then moved onto a SQLite database with JDBC and the repository pattern.
-    featured: true
-    order: 3
-    problem: >-
-      I'd built a stock manager in Python and wanted to learn Java properly. Rewriting something I
-      already understood let me focus on the language, then on databases, in stages.
-    architecture:
-      description: >-
-        Main handles the menu and checks input. Stock and History hold the business rules, and
-        each uses its own repository class (ProductRepository, HistoryRepository) to run SQL
-        through JDBC against SQLite. Database opens connections, creates the tables on first run
-        and adds three starter products.
-    tradeoffs:
-      - decision: Keep all SQL in repository classes
-        rationale: >-
-          Main has no stock logic and no SQL, and the business rules don't know about the
-          database. The same layout carried straight over to Spring Boot in stock-api.
-      - decision: PreparedStatements with ? placeholders for every query
-        rationale: Values are never pasted into SQL, so product names can't break or inject into a query.
-      - decision: Catch SQLException in one place and return to the menu
-        rationale: A database error shows a message instead of ending the program.
-    stack: [Java, SQLite, JDBC, IntelliJ IDEA]
-    outcomes:
-      - text: "Phases 1 and 2 complete: a console app with the same features as the Python version, now saving to SQLite."
-      - text: Continued as a Spring Boot REST API in Stock API, which reuses the same layered design.
-    learned:
-      - Static typing, access modifiers, constructors and generics, coming from Python
-      - try-with-resources, PreparedStatement, executeQuery and executeUpdate
-      - The repository pattern, and why objects loaded from a database must be saved back
-      - Working on a feature branch and merging into main
-    repo: https://github.com/RSmithCoding/stock-system-java
-
-  - slug: stock-system-python
-    title: Stock Management System (Python)
-    summary: A command-line stock manager for a small shop, with sales, deliveries, reorder warnings and history. My first object-oriented project.
-    order: 4
-    problem: >-
-      A small shop needs to sell stock, take in deliveries, know when to reorder and see what it
-      has sold. I designed the classes myself from a written brief, as my first object-oriented
-      program built from scratch.
-    architecture:
-      description: >-
-        Product and Stock (stock.py) hold the stock rules, and HistoryItem and History
-        (history.py) log every sale and delivery with a timestamp. storage.py saves both to JSON
-        after every change and loads them on start-up. main.py runs the menu and input checks, and
-        contains no stock logic.
-    tradeoffs:
-      - decision: Objects calculate their own values
-        rationale: Reports ask each product or history entry for its value, so the rules for an item live in one place, its own class.
-      - decision: Save to JSON after every change
-        rationale: Nothing is lost if the program closes. If a file is missing or corrupt, it starts with default stock instead of crashing.
-    stack: [Python, OOP, JSON]
-    outcomes:
-      - text: Sell, receive, add, report, reorder and history commands, with input that keeps asking until it's valid.
-      - text: Later rewritten in Java, then as a Spring Boot API.
-    learned:
-      - Designing classes from a brief, and when to use self
-      - Turning objects into dictionaries to save them as JSON
-      - Handling FileNotFoundError and JSONDecodeError
-    repo: https://github.com/RSmithCoding/stock_system_oop
 
   - slug: stair-nosings-calculator
     title: Stair Nosings Calculator
